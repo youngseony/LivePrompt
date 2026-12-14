@@ -95,6 +95,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .form-row {
@@ -136,7 +143,7 @@
     }
 
     textarea {
-      min-height: 150px;
+      min-height: 140px;
       resize: vertical;
       line-height: 1.7;
     }
@@ -157,6 +164,13 @@
       white-space: nowrap;
     }
 
+    .btn-sm {
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-weight: 600;
+    }
+
     .btn-primary {
       background: var(--accent);
       color: #ffffff;
@@ -166,7 +180,7 @@
       background: var(--accent-dark);
     }
 
-    .btn-primary:disabled {
+    .btn-primary:disabled, .btn:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
@@ -189,6 +203,37 @@
 
     .btn-outline:hover {
       background: var(--bg);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--accent);
+      border-color: rgba(224, 49, 38, 0.35);
+    }
+
+    .btn-danger-outline:hover {
+      background: rgba(224, 49, 38, 0.08);
+      border-color: var(--accent);
+    }
+
+    .btn-dark-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--code-text);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-dark-ghost:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-dark-danger {
+      background: rgba(224, 49, 38, 0.18);
+      color: #ff8a82;
+      border-color: rgba(224, 49, 38, 0.35);
+    }
+
+    .btn-dark-danger:hover {
+      background: rgba(224, 49, 38, 0.3);
     }
 
     .align-end {
@@ -242,6 +287,7 @@
       font-weight: 600;
       color: #1d8f3a;
       min-height: 20px;
+      margin-top: 8px;
     }
 
     .status-msg.error {
@@ -249,15 +295,45 @@
     }
 
     /* 현재 전송된 프롬프트 미리보기 */
-    .live-preview-box {
+    .live-preview-card {
       background: var(--code-bg);
       color: var(--code-text);
-      border-radius: 10px;
-      padding: 20px 22px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .live-preview-header {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .live-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ff766d;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-preview-body {
+      padding: 18px 20px 22px;
       font-size: 14px;
       line-height: 1.8;
       white-space: pre-wrap;
       word-break: keep-all;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .blank {
@@ -272,35 +348,78 @@
     }
 
     .history-summary {
-      margin-top: 14px;
+      margin-top: 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    .history-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-top: 4px;
     }
 
     .history-item {
       background: var(--bg);
-      border-radius: 8px;
-      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
-      font-size: 13px;
-      color: var(--text-soft);
     }
 
     .history-item-text {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      font-size: 13px;
+      color: var(--text-soft);
+      white-space: pre-wrap;
+      word-break: keep-all;
+      line-height: 1.65;
       flex: 1;
+    }
+
+    .history-item-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .history-item-time {
       font-size: 12px;
       color: var(--text-dim);
-      flex-shrink: 0;
+      font-weight: 600;
+    }
+
+    /* 인라인 수정 영역 */
+    .inline-edit-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      background: #fcfbf9;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+    }
+
+    .inline-edit-box textarea {
+      min-height: 110px;
+      background: #ffffff;
+    }
+
+    .inline-edit-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     .warning-box {
@@ -329,6 +448,8 @@
       .container { padding: 20px 16px 48px; }
       .card { padding: 18px 16px; }
       .align-end { width: 100%; }
+      .history-item-top { flex-direction: column; }
+      .history-item-meta { width: 100%; justify-content: space-between; }
     }
   </style>
 </head>
@@ -352,7 +473,7 @@
       <form class="form-row" id="board-form">
         <div class="field">
           <label for="board-id-input">보드 ID (영문·숫자·하이픈 권장)</label>
-          <input type="text" id="board-id-input" placeholder="예: class-01 또는 20261214" required />
+          <input type="text" id="board-id-input" placeholder="예: class-01 또는 20261215" required />
         </div>
         <div class="field">
           <label for="board-name-input">강의 제목 (선택 · 수강생 화면 상단에 표시)</label>
@@ -360,13 +481,17 @@
         </div>
         <button type="submit" class="btn btn-dark align-end">보드 열기</button>
       </form>
+      <div class="status-msg" id="board-status-msg"></div>
     </section>
 
     <!-- 2. 수강생 공유 링크 -->
     <section class="card hidden" id="share-card">
       <div class="card-title">
         <span>2. 수강생 공유 링크</span>
-        <span class="hint" id="active-board-badge"></span>
+        <div class="card-title-right">
+          <span class="hint" id="active-board-badge"></span>
+          <button type="button" class="btn btn-sm btn-danger-outline" id="delete-board-btn">🗑️ 보드 삭제</button>
+        </div>
       </div>
       <div class="share-bar">
         <div class="share-url" id="share-url-text"></div>
@@ -391,10 +516,10 @@
       <div class="status-msg" id="status-msg"></div>
     </section>
 
-    <!-- 4. 현재 송출 중 현황 -->
+    <!-- 4. 현재 송출 중 현황 (수정/삭제 가능) -->
     <section class="card hidden" id="live-status-card">
       <div class="card-title">
-        <span>현재 수강생 화면에 표시 중</span>
+        <span>전송된 프롬프트 관리 (수정 · 삭제 시 실시간 반영)</span>
         <span class="hint" id="live-count-text">0개</span>
       </div>
       <div id="live-preview-container">
@@ -405,7 +530,7 @@
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-    import { getFirestore, doc, onSnapshot, setDoc }
+    import { getFirestore, doc, onSnapshot, setDoc, deleteDoc }
       from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
     import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
 
@@ -418,7 +543,9 @@
     const boardForm = document.getElementById('board-form');
     const boardIdInput = document.getElementById('board-id-input');
     const boardNameInput = document.getElementById('board-name-input');
+    const boardStatusMsg = document.getElementById('board-status-msg');
     const activeBoardBadge = document.getElementById('active-board-badge');
+    const deleteBoardBtn = document.getElementById('delete-board-btn');
     const shareUrlText = document.getElementById('share-url-text');
     const copyLinkBtn = document.getElementById('copy-link-btn');
     const previewLinkBtn = document.getElementById('preview-link-btn');
@@ -439,6 +566,7 @@
       let currentBoardId = '';
       let currentBoardName = '';
       let currentPrompts = [];
+      let editingIdx = null;
       let unsubscribe = null;
 
       // URL에 ?id=가 있으면 자동으로 보드 열기
@@ -454,7 +582,6 @@
         const name = boardNameInput.value.trim();
         if (!id) return;
 
-        // URL 업데이트 (새로고침해도 같은 보드 유지)
         const nextUrl = new URL(window.location.href);
         nextUrl.searchParams.set('id', id);
         window.history.replaceState({}, '', nextUrl);
@@ -471,6 +598,7 @@
         currentBoardId = id;
         currentBoardName = inputName;
         currentPrompts = [];
+        editingIdx = null;
 
         const studentUrl = buildStudentUrl(id);
         shareUrlText.textContent = studentUrl;
@@ -481,6 +609,7 @@
         composerCard.classList.remove('hidden');
         liveStatusCard.classList.remove('hidden');
         showStatus('');
+        showBoardStatus('');
 
         unsubscribe = onSnapshot(
           doc(db, 'boards', id),
@@ -495,12 +624,30 @@
             } else {
               currentPrompts = [];
             }
+            // 수정 중인 항목 인덱스가 범위를 벗어나면 초기화
+            if (editingIdx !== null && editingIdx >= currentPrompts.length) {
+              editingIdx = null;
+            }
             renderLiveStatus(currentPrompts);
           },
           (err) => {
             showStatus(`연결 오류: ${err.message}`, true);
           }
         );
+      }
+
+      async function savePrompts(updatedPrompts, successMsg) {
+        const boardName = boardNameInput.value.trim() || currentBoardName || currentBoardId;
+        await setDoc(
+          doc(db, 'boards', currentBoardId),
+          {
+            name: boardName,
+            livePrompts: updatedPrompts,
+            updatedAt: Date.now()
+          },
+          { merge: true }
+        );
+        if (successMsg) showStatus(successMsg);
       }
 
       async function sendPrompt() {
@@ -517,32 +664,88 @@
         sendBtn.disabled = true;
         showStatus('전송 중...');
 
-        const boardName = boardNameInput.value.trim() || currentBoardName || currentBoardId;
-        const newItem = {
-          text,
-          timestamp: Date.now()
-        };
+        const newItem = { text, timestamp: Date.now() };
         const updatedPrompts = [newItem, ...currentPrompts];
 
         try {
-          await setDoc(
-            doc(db, 'boards', currentBoardId),
-            {
-              name: boardName,
-              livePrompts: updatedPrompts,
-              updatedAt: Date.now()
-            },
-            { merge: true }
-          );
+          await savePrompts(updatedPrompts, '✓ 수강생 화면에 실시간으로 전송되었습니다.');
           promptInput.value = '';
           promptInput.focus();
-          showStatus('✓ 수강생 화면에 실시간으로 전송되었습니다.');
         } catch (err) {
           showStatus(`전송 실패: ${err.message}`, true);
         } finally {
           sendBtn.disabled = false;
         }
       }
+
+      async function updatePromptAt(idx, newText) {
+        const trimmed = newText.trim();
+        if (!trimmed) {
+          alert('프롬프트 내용이 비어 있습니다.');
+          return;
+        }
+        const updated = currentPrompts.map((item, i) =>
+          i === idx ? { ...item, text: trimmed } : item
+        );
+        try {
+          editingIdx = null;
+          await savePrompts(updated, '✓ 프롬프트가 수정되어 실시간 반영되었습니다.');
+        } catch (err) {
+          showStatus(`수정 실패: ${err.message}`, true);
+        }
+      }
+
+      async function deletePromptAt(idx) {
+        const ok = confirm('이 프롬프트를 삭제할까요?\n수강생 화면에서도 즉시 사라집니다.');
+        if (!ok) return;
+
+        const updated = currentPrompts.filter((_, i) => i !== idx);
+        try {
+          if (editingIdx === idx) editingIdx = null;
+          await savePrompts(updated, '✓ 프롬프트가 삭제되었습니다.');
+        } catch (err) {
+          showStatus(`삭제 실패: ${err.message}`, true);
+        }
+      }
+
+      deleteBoardBtn.addEventListener('click', async () => {
+        if (!currentBoardId) return;
+        const ok = confirm(
+          `"${currentBoardId}" 보드와 저장된 모든 프롬프트(${currentPrompts.length}개)를 삭제할까요?\n삭제한 보드는 복구할 수 없습니다.`
+        );
+        if (!ok) return;
+
+        deleteBoardBtn.disabled = true;
+        const deletedId = currentBoardId;
+        try {
+          if (unsubscribe) {
+            unsubscribe();
+            unsubscribe = null;
+          }
+          await deleteDoc(doc(db, 'boards', deletedId));
+
+          currentBoardId = '';
+          currentBoardName = '';
+          currentPrompts = [];
+          editingIdx = null;
+          boardIdInput.value = '';
+          boardNameInput.value = '';
+          promptInput.value = '';
+
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.delete('id');
+          window.history.replaceState({}, '', nextUrl);
+
+          shareCard.classList.add('hidden');
+          composerCard.classList.add('hidden');
+          liveStatusCard.classList.add('hidden');
+          showBoardStatus(`✓ "${deletedId}" 보드가 삭제되었습니다.`);
+        } catch (err) {
+          showStatus(`보드 삭제 실패: ${err.message}`, true);
+        } finally {
+          deleteBoardBtn.disabled = false;
+        }
+      });
 
       sendBtn.addEventListener('click', sendPrompt);
       promptInput.addEventListener('keydown', (e) => {
@@ -575,34 +778,111 @@
 
         const current = prompts[0];
         const history = prompts.slice(1);
+        let html = '';
 
-        let html = `
-          <div class="live-preview-box">${renderPrompt(current.text || '')}</div>
-        `;
+        // 0번: 현재 프롬프트
+        if (editingIdx === 0) {
+          html += renderInlineEditHtml(0, current.text || '');
+        } else {
+          html += `
+            <div class="live-preview-card">
+              <div class="live-preview-header">
+                <span class="live-badge">● 현재 표시 중 · ${formatTime(current.timestamp)}</span>
+                <div class="action-group">
+                  <button type="button" class="btn btn-sm btn-dark-ghost" data-action="edit" data-idx="0">✏️ 수정</button>
+                  <button type="button" class="btn btn-sm btn-dark-danger" data-action="delete" data-idx="0">🗑️ 삭제</button>
+                </div>
+              </div>
+              <div class="live-preview-body">${renderPrompt(current.text || '')}</div>
+            </div>
+          `;
+        }
 
+        // 1번 이후: 이전 프롬프트 전체
         if (history.length > 0) {
           html += `<div class="history-summary">`;
-          history.slice(0, 5).forEach((item) => {
-            const preview = (item.text || '').replace(/\s+/g, ' ').trim();
-            html += `
-              <div class="history-item">
-                <span class="history-item-text">${escapeHtml(preview)}</span>
-                <span class="history-item-time">${formatTime(item.timestamp)}</span>
-              </div>
-            `;
+          html += `<div class="history-section-title">이전 프롬프트 (${history.length})</div>`;
+          history.forEach((item, i) => {
+            const realIdx = i + 1;
+            if (editingIdx === realIdx) {
+              html += renderInlineEditHtml(realIdx, item.text || '');
+            } else {
+              html += `
+                <div class="history-item">
+                  <div class="history-item-top">
+                    <div class="history-item-text">${escapeHtml(item.text || '')}</div>
+                    <div class="history-item-meta">
+                      <span class="history-item-time">${formatTime(item.timestamp)}</span>
+                      <div class="action-group">
+                        <button type="button" class="btn btn-sm btn-outline" data-action="edit" data-idx="${realIdx}">✏️ 수정</button>
+                        <button type="button" class="btn btn-sm btn-danger-outline" data-action="delete" data-idx="${realIdx}">🗑️ 삭제</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }
           });
-          if (history.length > 5) {
-            html += `<div class="hint">외 이전 프롬프트 ${history.length - 5}개 더 있음</div>`;
-          }
           html += `</div>`;
         }
 
         livePreviewContainer.innerHTML = html;
+
+        // 수정 / 삭제 / 저장 / 취소 버튼 이벤트 바인딩
+        livePreviewContainer.querySelectorAll('[data-action="edit"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            editingIdx = Number(btn.dataset.idx);
+            renderLiveStatus(currentPrompts);
+            const ta = livePreviewContainer.querySelector('#inline-edit-textarea');
+            if (ta) ta.focus();
+          });
+        });
+
+        livePreviewContainer.querySelectorAll('[data-action="delete"]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            deletePromptAt(Number(btn.dataset.idx));
+          });
+        });
+
+        const saveEditBtn = livePreviewContainer.querySelector('[data-action="save-edit"]');
+        if (saveEditBtn) {
+          saveEditBtn.addEventListener('click', () => {
+            const idx = Number(saveEditBtn.dataset.idx);
+            const ta = livePreviewContainer.querySelector('#inline-edit-textarea');
+            updatePromptAt(idx, ta ? ta.value : '');
+          });
+        }
+
+        const cancelEditBtn = livePreviewContainer.querySelector('[data-action="cancel-edit"]');
+        if (cancelEditBtn) {
+          cancelEditBtn.addEventListener('click', () => {
+            editingIdx = null;
+            renderLiveStatus(currentPrompts);
+          });
+        }
+      }
+
+      function renderInlineEditHtml(idx, text) {
+        return `
+          <div class="inline-edit-box">
+            <div class="hint">${idx === 0 ? '현재 프롬프트 수정 중' : `이전 프롬프트 #${idx} 수정 중`}</div>
+            <textarea id="inline-edit-textarea">${escapeHtml(text)}</textarea>
+            <div class="inline-edit-actions">
+              <button type="button" class="btn btn-sm btn-outline" data-action="cancel-edit">취소</button>
+              <button type="button" class="btn btn-sm btn-primary" data-action="save-edit" data-idx="${idx}">💾 저장</button>
+            </div>
+          </div>
+        `;
       }
 
       function showStatus(msg, isError = false) {
         statusMsg.textContent = msg;
         statusMsg.classList.toggle('error', isError);
+      }
+
+      function showBoardStatus(msg, isError = false) {
+        boardStatusMsg.textContent = msg;
+        boardStatusMsg.classList.toggle('error', isError);
       }
     }
 
