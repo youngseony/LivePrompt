@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LivePrompt · 강사용 전송 화면</title>
+  <link
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --bg-soft: #eae6dc;
+      --surface: #ffffff;
+      --text: #222120;
+      --text-soft: #59554f;
+      --text-dim: #8a8378;
+      --code-bg: #181716;
+      --code-text: #f5f3ee;
+      --accent: #e03126;
+      --accent-dark: #c02319;
+      --accent-bg: rgba(224, 49, 38, 0.2);
+      --border: rgba(34, 33, 32, 0.12);
+      --border-strong: rgba(34, 33, 32, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    header {
+      padding: 32px 24px 22px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: clamp(20px, 3vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    h1 span.badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--text);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 6px;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #fcfbf9;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--text);
+      box-shadow: 0 0 0 3px rgba(34, 33, 32, 0.08);
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: 9px;
+      padding: 11px 18px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-dark {
+      background: var(--text);
+      color: #ffffff;
+    }
+
+    .btn-dark:hover {
+      opacity: 0.88;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+      text-decoration: none;
+    }
+
+    .btn-outline:hover {
+      background: var(--bg);
+    }
+
+    .align-end {
+      align-self: flex-end;
+    }
+
+    /* 공유 링크 바 */
+    .share-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .share-url {
+      flex: 1;
+      min-width: 200px;
+      font-size: 13px;
+      color: var(--text-soft);
+      word-break: break-all;
+    }
+
+    .helper-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .hint code {
+      background: var(--bg-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .status-msg {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1d8f3a;
+      min-height: 20px;
+    }
+
+    .status-msg.error {
+      color: var(--accent);
+    }
+
+    /* 현재 전송된 프롬프트 미리보기 */
+    .live-preview-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 10px;
+      padding: 20px 22px;
+      font-size: 14px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      word-break: keep-all;
+    }
+
+    .blank {
+      display: inline-block;
+      background: var(--accent-bg);
+      color: #ff766d;
+      padding: 1px 8px;
+      border-bottom: 2px solid var(--accent);
+      border-radius: 3px;
+      font-weight: 800;
+      margin: 0 1px;
+    }
+
+    .history-summary {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+
+    .history-item-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .history-item-time {
+      font-size: 12px;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .warning-box {
+      background: var(--bg-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .warning-box code {
+      background: rgba(34, 33, 32, 0.08);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 720px) {
+      .container { padding: 20px 16px 48px; }
+      .card { padding: 18px 16px; }
+      .align-end { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>LivePrompt <span class="badge">강사용</span></h1>
+    <div class="subtitle">프롬프트를 입력하고 전송하면 수강생 화면에 실시간으로 표시됩니다.</div>
+  </header>
+
+  <main class="container" id="app-root">
+    <!-- Firebase 미설정 안내 -->
+    <div class="warning-box hidden" id="config-warning">
+      <strong>⚙️ Firebase 설정이 아직 완료되지 않았습니다.</strong><br />
+      <code>firebase-config.js</code> 파일에 Firebase 프로젝트 설정값을 입력한 뒤 새로고침해 주세요.
+    </div>
+
+    <!-- 1. 보드 연결 영역 -->
+    <section class="card" id="board-setup-card">
+      <div class="card-title">1. 강의 보드 열기</div>
+      <form class="form-row" id="board-form">
+        <div class="field">
+          <label for="board-id-input">보드 ID (영문·숫자·하이픈 권장)</label>
+          <input type="text" id="board-id-input" placeholder="예: class-01 또는 20261214" required />
+        </div>
+        <div class="field">
+          <label for="board-name-input">강의 제목 (선택 · 수강생 화면 상단에 표시)</label>
+          <input type="text" id="board-name-input" placeholder="예: AI 프롬프트 실습 워크숍" />
+        </div>
+        <button type="submit" class="btn btn-dark align-end">보드 열기</button>
+      </form>
+    </section>
+
+    <!-- 2. 수강생 공유 링크 -->
+    <section class="card hidden" id="share-card">
+      <div class="card-title">
+        <span>2. 수강생 공유 링크</span>
+        <span class="hint" id="active-board-badge"></span>
+      </div>
+      <div class="share-bar">
+        <div class="share-url" id="share-url-text"></div>
+        <button type="button" class="btn btn-outline" id="copy-link-btn">🔗 링크 복사</button>
+        <a href="#" target="_blank" rel="noopener" class="btn btn-outline" id="preview-link-btn">↗ 수강생 화면 열기</a>
+      </div>
+    </section>
+
+    <!-- 3. 프롬프트 입력 및 전송 -->
+    <section class="card hidden" id="composer-card">
+      <div class="card-title">3. 실시간 프롬프트 전송</div>
+      <textarea
+        id="prompt-input"
+        placeholder="수강생에게 보낼 프롬프트를 입력하세요.&#10;&#10;예) 당신은 [직무] 전문가입니다. [주제]에 대해 초보자도 이해할 수 있게 3가지 핵심으로 정리해 주세요."
+      ></textarea>
+      <div class="helper-row">
+        <div class="hint">
+          팁: <code>[빈칸]</code>처럼 대괄호로 감싸면 수강생 화면에서 빨간색으로 강조됩니다. (<code>Ctrl + Enter</code>로 바로 전송)
+        </div>
+        <button type="button" class="btn btn-primary" id="send-btn">🚀 실시간 전송</button>
+      </div>
+      <div class="status-msg" id="status-msg"></div>
+    </section>
+
+    <!-- 4. 현재 송출 중 현황 -->
+    <section class="card hidden" id="live-status-card">
+      <div class="card-title">
+        <span>현재 수강생 화면에 표시 중</span>
+        <span class="hint" id="live-count-text">0개</span>
+      </div>
+      <div id="live-preview-container">
+        <div class="hint">아직 전송된 프롬프트가 없습니다.</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+    import { getFirestore, doc, onSnapshot, setDoc }
+      from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+    import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
+
+    const configWarning = document.getElementById('config-warning');
+    const boardSetupCard = document.getElementById('board-setup-card');
+    const shareCard = document.getElementById('share-card');
+    const composerCard = document.getElementById('composer-card');
+    const liveStatusCard = document.getElementById('live-status-card');
+
+    const boardForm = document.getElementById('board-form');
+    const boardIdInput = document.getElementById('board-id-input');
+    const boardNameInput = document.getElementById('board-name-input');
+    const activeBoardBadge = document.getElementById('active-board-badge');
+    const shareUrlText = document.getElementById('share-url-text');
+    const copyLinkBtn = document.getElementById('copy-link-btn');
+    const previewLinkBtn = document.getElementById('preview-link-btn');
+
+    const promptInput = document.getElementById('prompt-input');
+    const sendBtn = document.getElementById('send-btn');
+    const statusMsg = document.getElementById('status-msg');
+    const liveCountText = document.getElementById('live-count-text');
+    const livePreviewContainer = document.getElementById('live-preview-container');
+
+    if (!isFirebaseConfigured()) {
+      configWarning.classList.remove('hidden');
+      boardSetupCard.classList.add('hidden');
+    } else {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      let currentBoardId = '';
+      let currentBoardName = '';
+      let currentPrompts = [];
+      let unsubscribe = null;
+
+      // URL에 ?id=가 있으면 자동으로 보드 열기
+      const initialId = (new URLSearchParams(window.location.search).get('id') || '').trim();
+      if (initialId) {
+        boardIdInput.value = initialId;
+        openBoard(initialId, '');
+      }
+
+      boardForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = boardIdInput.value.trim();
+        const name = boardNameInput.value.trim();
+        if (!id) return;
+
+        // URL 업데이트 (새로고침해도 같은 보드 유지)
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('id', id);
+        window.history.replaceState({}, '', nextUrl);
+
+        openBoard(id, name);
+      });
+
+      function openBoard(id, inputName) {
+        if (unsubscribe) {
+          unsubscribe();
+          unsubscribe = null;
+        }
+
+        currentBoardId = id;
+        currentBoardName = inputName;
+        currentPrompts = [];
+
+        const studentUrl = buildStudentUrl(id);
+        shareUrlText.textContent = studentUrl;
+        previewLinkBtn.href = studentUrl;
+        activeBoardBadge.textContent = `보드 ID: ${id}`;
+
+        shareCard.classList.remove('hidden');
+        composerCard.classList.remove('hidden');
+        liveStatusCard.classList.remove('hidden');
+        showStatus('');
+
+        unsubscribe = onSnapshot(
+          doc(db, 'boards', id),
+          (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              currentPrompts = Array.isArray(data.livePrompts) ? data.livePrompts : [];
+              if (!boardNameInput.value.trim() && data.name) {
+                boardNameInput.value = data.name;
+                currentBoardName = data.name;
+              }
+            } else {
+              currentPrompts = [];
+            }
+            renderLiveStatus(currentPrompts);
+          },
+          (err) => {
+            showStatus(`연결 오류: ${err.message}`, true);
+          }
+        );
+      }
+
+      async function sendPrompt() {
+        const text = promptInput.value.trim();
+        if (!currentBoardId) {
+          showStatus('먼저 보드를 열어주세요.', true);
+          return;
+        }
+        if (!text) {
+          showStatus('전송할 프롬프트 내용을 입력해 주세요.', true);
+          return;
+        }
+
+        sendBtn.disabled = true;
+        showStatus('전송 중...');
+
+        const boardName = boardNameInput.value.trim() || currentBoardName || currentBoardId;
+        const newItem = {
+          text,
+          timestamp: Date.now()
+        };
+        const updatedPrompts = [newItem, ...currentPrompts];
+
+        try {
+          await setDoc(
+            doc(db, 'boards', currentBoardId),
+            {
+              name: boardName,
+              livePrompts: updatedPrompts,
+              updatedAt: Date.now()
+            },
+            { merge: true }
+          );
+          promptInput.value = '';
+          promptInput.focus();
+          showStatus('✓ 수강생 화면에 실시간으로 전송되었습니다.');
+        } catch (err) {
+          showStatus(`전송 실패: ${err.message}`, true);
+        } finally {
+          sendBtn.disabled = false;
+        }
+      }
+
+      sendBtn.addEventListener('click', sendPrompt);
+      promptInput.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          sendPrompt();
+        }
+      });
+
+      copyLinkBtn.addEventListener('click', async () => {
+        const url = shareUrlText.textContent;
+        try {
+          await navigator.clipboard.writeText(url);
+          const original = copyLinkBtn.textContent;
+          copyLinkBtn.textContent = '✓ 복사됨';
+          setTimeout(() => {
+            copyLinkBtn.textContent = original;
+          }, 1500);
+        } catch {
+          alert('링크 복사에 실패했습니다. 주소를 직접 선택해 복사해 주세요.');
+        }
+      });
+
+      function renderLiveStatus(prompts) {
+        liveCountText.textContent = `총 ${prompts.length}개`;
+        if (prompts.length === 0) {
+          livePreviewContainer.innerHTML = `<div class="hint">아직 전송된 프롬프트가 없습니다.</div>`;
+          return;
+        }
+
+        const current = prompts[0];
+        const history = prompts.slice(1);
+
+        let html = `
+          <div class="live-preview-box">${renderPrompt(current.text || '')}</div>
+        `;
+
+        if (history.length > 0) {
+          html += `<div class="history-summary">`;
+          history.slice(0, 5).forEach((item) => {
+            const preview = (item.text || '').replace(/\s+/g, ' ').trim();
+            html += `
+              <div class="history-item">
+                <span class="history-item-text">${escapeHtml(preview)}</span>
+                <span class="history-item-time">${formatTime(item.timestamp)}</span>
+              </div>
+            `;
+          });
+          if (history.length > 5) {
+            html += `<div class="hint">외 이전 프롬프트 ${history.length - 5}개 더 있음</div>`;
+          }
+          html += `</div>`;
+        }
+
+        livePreviewContainer.innerHTML = html;
+      }
+
+      function showStatus(msg, isError = false) {
+        statusMsg.textContent = msg;
+        statusMsg.classList.toggle('error', isError);
+      }
+    }
+
+    function buildStudentUrl(id) {
+      const url = new URL('./index.html', window.location.href);
+      url.searchParams.set('id', id);
+      return url.toString();
+    }
+
+    function renderPrompt(text) {
+      return escapeHtml(text).replace(/\[([^\]]+)\]/g, '<span class="blank">$1</span>');
+    }
+
+    function formatTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function escapeHtml(s) {
+      if (s == null) return '';
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>

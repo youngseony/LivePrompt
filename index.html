@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LivePrompt · 실시간 프롬프트 공유</title>
+  <link
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --bg-soft: #eae6dc;
+      --surface: #ffffff;
+      --text: #222120;
+      --text-soft: #59554f;
+      --text-dim: #8a8378;
+      --code-bg: #181716;
+      --code-text: #f5f3ee;
+      --accent: #e03126;
+      --accent-bg: rgba(224, 49, 38, 0.2);
+      --gold: #8c7026;
+      --border: rgba(34, 33, 32, 0.1);
+      --border-strong: rgba(34, 33, 32, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    /* 상단 헤더 */
+    header {
+      padding: 44px 24px 28px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(224, 49, 38, 0.55);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.3); }
+    }
+
+    h1 {
+      font-weight: 800;
+      font-size: clamp(20px, 3.5vw, 28px);
+      letter-spacing: -0.5px;
+      word-break: keep-all;
+    }
+
+    h1 .divider {
+      color: var(--text-dim);
+      margin: 0 8px;
+      font-weight: 400;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    /* 메인 컨테이너 */
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+    }
+
+    /* 섹션 라벨 */
+    .section-label {
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-label::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      display: inline-block;
+      transform: rotate(45deg);
+    }
+
+    .section-label.history-label {
+      color: var(--gold);
+      margin-top: 40px;
+    }
+
+    .section-label.history-label::before {
+      background: transparent;
+      border: 1.5px solid var(--gold);
+    }
+
+    .label-time {
+      margin-left: auto;
+      color: var(--text-dim);
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    /* 현재 프롬프트 박스 */
+    .current-box {
+      background: var(--code-bg);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .current-box-header {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .window-dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .window-dots span:nth-child(1) { background: #ff5f57; }
+    .window-dots span:nth-child(2) { background: #febc2e; }
+    .window-dots span:nth-child(3) { background: #28c840; }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--code-text);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .copy-btn.copied {
+      background: rgba(40, 200, 64, 0.2);
+      border-color: rgba(40, 200, 64, 0.45);
+      color: #6ef087;
+    }
+
+    .current-text {
+      padding: 28px 30px 32px;
+      font-size: 16px;
+      line-height: 1.85;
+      color: var(--code-text);
+      white-space: pre-wrap;
+      word-break: keep-all;
+      min-height: 96px;
+    }
+
+    /* [빈칸] 강조 스타일 */
+    .blank {
+      display: inline-block;
+      background: var(--accent-bg);
+      color: #ff766d;
+      padding: 1px 9px;
+      border-bottom: 2px solid var(--accent);
+      border-radius: 3px;
+      font-weight: 800;
+      margin: 0 1px;
+    }
+
+    /* 이전 프롬프트 아코디언 */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .history-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    .history-card-header {
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .history-card-preview {
+      flex: 1;
+      font-size: 14px;
+      color: var(--text-soft);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .history-card-time {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .history-toggle {
+      font-size: 11px;
+      color: var(--text-dim);
+      transition: transform 0.25s;
+      user-select: none;
+    }
+
+    .history-card.expanded .history-toggle {
+      transform: rotate(180deg);
+    }
+
+    .history-card-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+    }
+
+    .history-card.expanded .history-card-body {
+      max-height: 1000px;
+    }
+
+    .history-card-content {
+      padding: 6px 20px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .history-text {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      padding: 46px 20px 20px;
+      font-size: 14px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      margin-top: 14px;
+      position: relative;
+    }
+
+    .history-copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--code-text);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .history-copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .history-copy-btn.copied {
+      background: rgba(40, 200, 64, 0.2);
+      border-color: rgba(40, 200, 64, 0.45);
+      color: #6ef087;
+    }
+
+    /* 상태 박스 (대기, 에러, 보드 ID 입력) */
+    .state-box {
+      background: var(--bg-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 52px 24px;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .state-box .emoji {
+      font-size: 36px;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .state-box code {
+      background: rgba(34, 33, 32, 0.08);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+
+    .join-form {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .join-form input {
+      padding: 10px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      width: 220px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .join-form button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background: var(--text);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .join-form button:hover {
+      opacity: 0.88;
+    }
+
+    /* 모바일 대응 */
+    @media (max-width: 720px) {
+      header { padding: 30px 16px 22px; }
+      h1 { font-size: 19px; }
+      h1 .divider { margin: 0 5px; }
+      .subtitle { font-size: 11px; letter-spacing: 2px; }
+      .container { padding: 24px 16px 48px; }
+      .current-text { padding: 20px; font-size: 15px; }
+      .history-card-header { padding: 14px 16px; }
+      .history-card-content { padding: 6px 16px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-wrap">
+      <span class="live-dot"></span>
+      <h1>
+        <span>LivePrompt</span><span class="divider">:::</span><span>실시간 프롬프트 공유</span>
+      </h1>
+    </div>
+    <div class="subtitle" id="subtitle-display">실시간 프롬프트 실습 보드</div>
+  </header>
+
+  <main class="container" id="main-content">
+    <div class="state-box">연결 중입니다...</div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+    import { getFirestore, doc, onSnapshot }
+      from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+    import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
+
+    const mainContent = document.getElementById('main-content');
+    const subtitleDisplay = document.getElementById('subtitle-display');
+    const params = new URLSearchParams(window.location.search);
+    const boardId = (params.get('id') || '').trim();
+
+    if (!isFirebaseConfigured()) {
+      mainContent.innerHTML = `
+        <div class="state-box">
+          <span class="emoji">⚙️</span>
+          <strong>Firebase 설정이 아직 완료되지 않았습니다.</strong><br />
+          <code>firebase-config.js</code> 파일에 Firebase 프로젝트 설정값을 입력한 뒤 새로고침해 주세요.
+        </div>
+      `;
+    } else if (!boardId) {
+      mainContent.innerHTML = `
+        <div class="state-box">
+          <span class="emoji">🔗</span>
+          접속할 <strong>보드 ID</strong>를 입력해 주세요.<br />
+          (예: <code>index.html?id=class-01</code>)
+          <form class="join-form" id="join-form">
+            <input type="text" id="board-id-input" placeholder="보드 ID 입력 (예: class-01)" required />
+            <button type="submit">입장하기</button>
+          </form>
+        </div>
+      `;
+      document.getElementById('join-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('board-id-input').value.trim();
+        if (id) {
+          window.location.search = `?id=${encodeURIComponent(id)}`;
+        }
+      });
+    } else {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      onSnapshot(
+        doc(db, 'boards', boardId),
+        (snap) => {
+          if (!snap.exists()) {
+            subtitleDisplay.textContent = boardId;
+            mainContent.innerHTML = `
+              <div class="state-box">
+                <span class="emoji">📡</span>
+                <strong>${escapeHtml(boardId)}</strong> 보드가 아직 열리지 않았습니다.<br />
+                강사님이 첫 프롬프트를 전송하면 여기에 실시간으로 표시됩니다.
+              </div>
+            `;
+            return;
+          }
+
+          const data = snap.data();
+          subtitleDisplay.textContent = data.name || boardId;
+          renderLivePrompts(data.livePrompts || []);
+        },
+        (err) => {
+          mainContent.innerHTML = `
+            <div class="state-box">
+              <span class="emoji">⚠️</span>
+              데이터를 불러오는 중 오류가 발생했습니다.<br />
+              <code>${escapeHtml(err.message)}</code>
+            </div>
+          `;
+        }
+      );
+    }
+
+    function renderLivePrompts(prompts) {
+      if (!Array.isArray(prompts) || prompts.length === 0) {
+        mainContent.innerHTML = `
+          <div class="state-box">
+            <span class="emoji">📡</span>
+            강사님이 프롬프트를 전송하면<br />여기에 실시간으로 표시됩니다.
+          </div>
+        `;
+        return;
+      }
+
+      const current = prompts[0];
+      const history = prompts.slice(1);
+
+      let html = `
+        <div class="section-label">
+          현재 프롬프트
+          <span class="label-time">${formatTime(current.timestamp)}</span>
+        </div>
+        <div class="current-box">
+          <div class="current-box-header">
+            <div class="window-dots"><span></span><span></span><span></span></div>
+            <button class="copy-btn" data-text="${escapeAttr(current.text || '')}">
+              <span>📋</span> <span>복사</span>
+            </button>
+          </div>
+          <div class="current-text">${renderPrompt(current.text || '')}</div>
+        </div>
+      `;
+
+      if (history.length > 0) {
+        html += `
+          <div class="section-label history-label">이전 프롬프트 (${history.length})</div>
+          <div class="history-list">
+        `;
+
+        history.forEach((item, idx) => {
+          const raw = item.text || '';
+          const preview = raw.replace(/\[[^\]]+\]/g, '___').replace(/\s+/g, ' ').trim();
+          const shortPreview = preview.length > 80 ? preview.slice(0, 80) + '…' : preview;
+
+          html += `
+            <div class="history-card" data-idx="${idx}">
+              <div class="history-card-header">
+                <div class="history-card-preview">${escapeHtml(shortPreview || '(빈 프롬프트)')}</div>
+                <div class="history-card-meta">
+                  <span class="history-card-time">${formatTime(item.timestamp)}</span>
+                  <span class="history-toggle">▼</span>
+                </div>
+              </div>
+              <div class="history-card-body">
+                <div class="history-card-content">
+                  <div class="history-text">
+                    <button class="history-copy-btn" data-text="${escapeAttr(raw)}">📋 복사</button>${renderPrompt(raw)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        html += `</div>`;
+      }
+
+      mainContent.innerHTML = html;
+
+      // 복사 버튼 이벤트
+      mainContent.querySelectorAll('[data-text]').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const text = btn.dataset.text;
+          const ok = await copyToClipboard(text);
+          if (!ok) {
+            alert('복사에 실패했습니다. 텍스트를 직접 선택해 복사해 주세요.');
+            return;
+          }
+          const original = btn.innerHTML;
+          btn.classList.add('copied');
+          btn.innerHTML = '✓ 복사됨';
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = original;
+          }, 1600);
+        });
+      });
+
+      // 이전 프롬프트 아코디언 토글
+      mainContent.querySelectorAll('.history-card-header').forEach((header) => {
+        header.addEventListener('click', () => {
+          header.closest('.history-card').classList.toggle('expanded');
+        });
+      });
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // 비보안(HTTP/file) 환경 폴백
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const result = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return result;
+        } catch {
+          return false;
+        }
+      }
+    }
+
+    function renderPrompt(text) {
+      if (!text) return '<span style="color: rgba(255,255,255,0.35);">(빈 프롬프트)</span>';
+      return escapeHtml(text).replace(/\[([^\]]+)\]/g, '<span class="blank">$1</span>');
+    }
+
+    function formatTime(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function escapeHtml(s) {
+      if (s == null) return '';
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(s) {
+      return escapeHtml(s);
+    }
+  </script>
+</body>
+</html>
